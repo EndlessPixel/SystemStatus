@@ -20,7 +20,7 @@ export function applyI18n() {
         const key = e.getAttribute("data-i18n");
         // pageTitle（页面大标题）允许被 web_ui.web_title 覆盖
         if (key === "pageTitle") {
-            e.textContent = effectiveText("web_title", "系统概览");
+            e.textContent = effectiveText("web_title", t("pageTitle", "系统概览"));
         } else {
             e.textContent = t(key, key);
         }
@@ -31,7 +31,7 @@ export function applyI18n() {
         if (item) n.querySelector("span:last-child").textContent = t(item.i18n, item.i18n);
     });
     // 浏览器标签页标题，可被 web_ui.page_title 覆盖
-    document.title = effectiveText("page_title", "系统监控面板");
+    document.title = effectiveText("page_title", t("title", "系统监控面板"));
     // #status-text 带 data-i18n="connecting"，上面会被重置回「连接中…」；
     // 若已确定连接状态，用新语言重新渲染真实状态（已连接 / 连接断开）。
     if (connOk !== null) setStatus(connOk);

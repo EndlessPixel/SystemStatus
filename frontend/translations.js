@@ -12,12 +12,20 @@ window.LANGUAGES = window.LANGUAGE_DATA;
 // 新增语言时请同时在 frontend/locales/ 下添加对应 <code>.js 文件
 window.LANGUAGE_CONFIG = {
     'zh-CN': {
-        name: 'Chinese',
+        name: 'Chinese (Simplified)',
         nativeName: '简体中文'
+    },
+    'zh-TW': {
+        name: 'Chinese (Traditional)',
+        nativeName: '繁體中文'
     },
     'en-US': {
         name: 'English',
         nativeName: 'English'
+    },
+    'pt-BR': {
+        name: 'Portuguese (Brazil)',
+        nativeName: 'Português (Brasil)'
     },
     'ja-JP': {
         name: 'Japanese',
@@ -55,5 +63,5 @@ window.LANGUAGE_CONFIG = {
 
 // 下拉菜单顺序（与 index.html 加载顺序一致）
 window.LANGUAGE_ORDER = [
-    'zh-CN', 'en-US', 'ja-JP', 'fr-FR', 'de-DE', 'ru-RU', 'ko-KR', 'es-ES', 'id-ID', 'th-TH'
+    'zh-CN', 'zh-TW', 'en-US', 'pt-BR', 'ja-JP', 'fr-FR', 'de-DE', 'ru-RU', 'ko-KR', 'es-ES', 'id-ID', 'th-TH'
 ];

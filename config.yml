@@ -35,8 +35,10 @@ web_ui:
     # 未配置的项目将使用语言文件中的默认值，默认为“系统监控面板“
     lang: 
       zh-CN: 
+      zh-TW:
       de-DE:
       en-US:
+      pt-BR:
       es-ES:
       fr-FR:
       id-ID:
@@ -52,8 +54,10 @@ web_ui:
     # 未配置的项目将使用语言文件中的默认值，默认为“SystemStatus“
     lang: 
       zh-CN: 
+      zh-TW:
       de-DE:
       en-US:
+      pt-BR:
       es-ES:
       fr-FR:
       id-ID:
