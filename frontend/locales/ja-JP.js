@@ -62,6 +62,7 @@ window.LANGUAGE_DATA['ja-JP'] = {
         themeAuto: "システムに従う",
         themeLight: "ライト",
         themeDark: "ダーク",
+        themeOled: "ダーク (OLED)", themeDarkHc: "ダーク (ハイコントラスト)", themeLightHc: "ライト (ハイコントラスト)",
         settingBg: "カスタム背景",
         read: "読み込み",
         write: "書き込み",

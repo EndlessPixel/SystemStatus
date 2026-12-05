@@ -46,8 +46,10 @@ export function setLang(next) {
     const sel = $("#lang-select"); if (sel) sel.value = next;
 }
 
+// 手动可选主题（auto 表示跟随系统，不写 data-theme）
+const THEMES = new Set(["light", "dark", "oled", "dark-hc", "light-hc"]);
 export function setTheme(mode) {
-    if (mode === "light" || mode === "dark") document.documentElement.dataset.theme = mode;
+    if (THEMES.has(mode)) document.documentElement.dataset.theme = mode;
     else delete document.documentElement.dataset.theme;
     setCookie("theme", mode);
     const sel = $("#theme-select"); if (sel) sel.value = mode;
@@ -113,7 +115,7 @@ export function initControls() {
     const themeSel = $("#theme-select");
     if (themeSel) {
         const savedTheme = getCookie("theme") || "auto";
-        if (savedTheme === "light" || savedTheme === "dark") document.documentElement.dataset.theme = savedTheme;
+        if (THEMES.has(savedTheme)) document.documentElement.dataset.theme = savedTheme;
         else delete document.documentElement.dataset.theme;
         themeSel.value = savedTheme;
         themeSel.addEventListener("change", (e) => setTheme(e.target.value));

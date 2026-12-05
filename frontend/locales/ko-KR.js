@@ -62,6 +62,7 @@ window.LANGUAGE_DATA['ko-KR'] = {
         themeAuto: "시스템 따르기",
         themeLight: "라이트",
         themeDark: "다크",
+        themeOled: "다크 (OLED)", themeDarkHc: "다크 (고대비)", themeLightHc: "라이트 (고대비)",
         settingBg: "사용자 배경",
         read: "읽기",
         write: "쓰기",

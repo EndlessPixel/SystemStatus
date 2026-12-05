@@ -62,6 +62,7 @@ window.LANGUAGE_DATA['ru-RU'] = {
         themeAuto: "Как в системе",
         themeLight: "Светлая",
         themeDark: "Тёмная",
+        themeOled: "Тёмная (OLED)", themeDarkHc: "Тёмная (высокий контраст)", themeLightHc: "Светлая (высокий контраст)",
         settingBg: "Свой фон",
         read: "Чтение",
         write: "Запись",

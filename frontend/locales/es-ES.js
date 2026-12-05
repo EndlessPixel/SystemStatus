@@ -62,6 +62,7 @@ window.LANGUAGE_DATA['es-ES'] = {
         themeAuto: "Seguir sistema",
         themeLight: "Claro",
         themeDark: "Oscuro",
+        themeOled: "Oscuro (OLED)", themeDarkHc: "Oscuro (Alto contraste)", themeLightHc: "Claro (Alto contraste)",
         settingBg: "Fondo personalizado",
         read: "Lectura",
         write: "Escritura",

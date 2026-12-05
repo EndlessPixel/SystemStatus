@@ -73,6 +73,7 @@ window.LANGUAGE_DATA['zh-TW'] = {
         themeAuto: "跟隨系統",
         themeLight: "淺色",
         themeDark: "深色",
+        themeOled: "深色 (OLED)", themeDarkHc: "深色 (高對比度)", themeLightHc: "淺色 (高對比度)",
         settingBg: "自訂背景",
 
         read: "讀取",

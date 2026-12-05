@@ -73,6 +73,7 @@ window.LANGUAGE_DATA['pt-BR'] = {
         themeAuto: "Seguir o sistema",
         themeLight: "Claro",
         themeDark: "Escuro",
+        themeOled: "Escuro (OLED)", themeDarkHc: "Escuro (Alto Contraste)", themeLightHc: "Claro (Alto Contraste)",
         settingBg: "Plano de fundo personalizado",
 
         read: "Leitura",

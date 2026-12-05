@@ -63,6 +63,7 @@ window.LANGUAGE_DATA['en-US'] = {
         themeAuto: "Follow system",
         themeLight: "Light",
         themeDark: "Dark",
+        themeOled: "Dark (OLED)", themeDarkHc: "Dark (High Contrast)", themeLightHc: "Light (High Contrast)",
         settingBg: "Custom Background",
         read: "Read",
         write: "Write",

@@ -18,6 +18,7 @@
     --color-green: #34c759;
     --color-orange: #ff9f0a;
     --color-red: #ff3b30;
+    --color-border: rgba(0,0,0,.08);  /* 默认边框色，各主题可覆盖 */
     --radius-card: 18px;
 }
 
@@ -223,6 +224,7 @@ body.has-custom-bg main { background: color-mix(in srgb, var(--color-canvas) 78%
     --color-surface-2: #232325;
     --color-sidebar: #161618;
     --color-accent-soft: rgba(0,113,227,.22);
+    --color-border: rgba(255,255,255,.14);
 }
 :root[data-theme="dark"] .bar-track { background: rgba(255,255,255,.12); }
 :root[data-theme="dark"] .nav-item:hover { background: rgba(255,255,255,.07); }
@@ -243,3 +245,66 @@ body.has-custom-bg main { background: color-mix(in srgb, var(--color-canvas) 78%
     --color-orange: #ff9f0a;
     --color-red: #ff3b30;
 }
+
+/* ===== OLED 深色：纯黑底，省电 + 最高对比 ===== */
+:root[data-theme="oled"] {
+    --color-ink: #ffffff;
+    --color-subtle: #c8c8cd;
+    --color-faint: #a1a1a6;
+    --color-canvas: #000000;
+    --color-surface: #000000;
+    --color-surface-2: #0a0a0a;
+    --color-sidebar: #000000;
+    --color-accent: #0a84ff;
+    --color-accent-soft: rgba(10,132,255,.28);
+    --color-green: #30d158;
+    --color-orange: #ff9f0a;
+    --color-red: #ff453a;
+    --color-border: rgba(255,255,255,.22);
+}
+:root[data-theme="oled"] .card { box-shadow: none; border: 1px solid var(--color-border); }
+:root[data-theme="oled"] .bar-track { background: rgba(255,255,255,.18); }
+:root[data-theme="oled"] .nav-item:hover { background: rgba(255,255,255,.12); }
+:root[data-theme="oled"] #mobile-topbar { border-bottom-color: var(--color-border); }
+
+/* ===== 深色高对比：提亮文字、强化描边与分割线 ===== */
+:root[data-theme="dark-hc"] {
+    --color-ink: #ffffff;
+    --color-subtle: #e0e0e5;
+    --color-faint: #b8b8bf;
+    --color-canvas: #000000;
+    --color-surface: #141416;
+    --color-surface-2: #1e1e21;
+    --color-sidebar: #0c0c0e;
+    --color-accent: #4da3ff;
+    --color-accent-soft: rgba(77,163,255,.32);
+    --color-green: #5ce080;
+    --color-orange: #ffb340;
+    --color-red: #ff6b60;
+    --color-border: rgba(255,255,255,.32);
+}
+:root[data-theme="dark-hc"] .card { box-shadow: none; border: 1px solid var(--color-border); }
+:root[data-theme="dark-hc"] .bar-track { background: rgba(255,255,255,.2); }
+:root[data-theme="dark-hc"] .nav-item:hover { background: rgba(255,255,255,.14); }
+:root[data-theme="dark-hc"] #mobile-topbar { border-bottom-color: var(--color-border); }
+
+/* ===== 浅色高对比：近黑文字、清晰边框与更强强调色 ===== */
+:root[data-theme="light-hc"] {
+    --color-ink: #000000;
+    --color-subtle: #2c2c2e;
+    --color-faint: #48484a;
+    --color-canvas: #ffffff;
+    --color-surface: #ffffff;
+    --color-surface-2: #f2f2f7;
+    --color-sidebar: #e5e5ea;
+    --color-accent: #0058cc;
+    --color-accent-soft: #cfe2ff;
+    --color-green: #137333;
+    --color-orange: #a50e0e;
+    --color-red: #c5221f;
+    --color-border: rgba(0,0,0,.34);
+}
+:root[data-theme="light-hc"] .card { box-shadow: none; border: 1.5px solid var(--color-border); }
+:root[data-theme="light-hc"] .bar-track { background: rgba(0,0,0,.16); }
+:root[data-theme="light-hc"] .nav-item:hover { background: rgba(0,0,0,.1); }
+:root[data-theme="light-hc"] #mobile-topbar { border-bottom-color: var(--color-border); }

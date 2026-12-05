@@ -65,6 +65,7 @@ window.LANGUAGE_DATA['zh-CN'] = {
         themeAuto: "跟随系统",
         themeLight: "浅色",
         themeDark: "深色",
+        themeOled: "深色 (OLED)", themeDarkHc: "深色 (高对比度)", themeLightHc: "浅色 (高对比度)",
         settingBg: "自定义背景",
         read: "读取",
         write: "写入",

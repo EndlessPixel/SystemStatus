@@ -62,6 +62,7 @@ window.LANGUAGE_DATA['id-ID'] = {
         themeAuto: "Ikuti sistem",
         themeLight: "Terang",
         themeDark: "Gelap",
+        themeOled: "Gelap (OLED)", themeDarkHc: "Gelap (Kontras Tinggi)", themeLightHc: "Terang (Kontras Tinggi)",
         settingBg: "Latar Kustom",
         read: "Baca",
         write: "Tulis",

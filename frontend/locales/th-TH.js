@@ -62,6 +62,7 @@ window.LANGUAGE_DATA['th-TH'] = {
         themeAuto: "ตามระบบ",
         themeLight: "สว่าง",
         themeDark: "มืด",
+        themeOled: "มืด (OLED)", themeDarkHc: "มืด (คอนทราสต์สูง)", themeLightHc: "สว่าง (คอนทราสต์สูง)",
         settingBg: "พื้นหลังกำหนดเอง",
         read: "อ่าน",
         write: "เขียน",
