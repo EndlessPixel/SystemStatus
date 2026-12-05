@@ -110,6 +110,12 @@ app.add_middleware(
     max_age=600,
 )
 app.include_router(api_router)
+# 把真实路由元信息注册给 /api/endpoints（关于/API 文档页面用）
+try:
+    from backend.routers.api import register_endpoints_doc
+    register_endpoints_doc(api_router.routes)
+except Exception:
+    pass
 if FRONTEND_DIR.exists():
     app.mount("/static", StaticFiles(directory=str(FRONTEND_DIR)), name="static")
 if PUBLIC_DIR.exists():

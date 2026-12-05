@@ -6,7 +6,7 @@
  */
 
 import {
-    $, lang, charts, refs, lastSnap, built,
+    $, el, lang, charts, refs, lastSnap, built,
     setConnOk, setLastSnap, setBuilt, setAutoCollapsed, setWebUiCfg,
     t,
 } from './core.js';
@@ -20,6 +20,8 @@ import { buildSensors, updateSensors } from './panel-sensors.js';
 import { buildDocker, updateDocker } from './panel-docker.js';
 import { buildNetwork, updateNetwork, renderNetCharts, renderNicChart } from './panel-network.js';
 import { buildProcess, updateProcess } from './panel-process.js';
+import { buildAbout, updateAbout } from './panel-about.js';
+import { buildApiDocs, updateApiDocs } from './panel-api.js';
 
 /* ============ 快照渲染调度 ============ */
 export function firstRender(snap) {
@@ -28,13 +30,13 @@ export function firstRender(snap) {
     // 会绑定在即将被 innerHTML="" 移除的节点上，导致图表只剩空框、数据进不去。
     Object.values(charts).forEach((c) => { try { c && c.dispose(); } catch (e) {} });
     for (const k in charts) delete charts[k];
-    buildBasic(); buildCpu(); buildMemory(); buildDisk(); buildGpu(); buildSensors(); buildDocker(); buildNetwork(); buildProcess();
+    buildBasic(); buildCpu(); buildMemory(); buildDisk(); buildGpu(); buildSensors(); buildDocker(); buildNetwork(); buildProcess(); buildAbout(); buildApiDocs();
     updateAll(snap);
     // 基础信息模块默认可见（无图表）；其余模块的图表在「首次激活」时再 init
 }
 export function updateAll(snap) {
     setLastSnap(snap);
-    updateBasic(snap); updateCpu(snap); updateMemory(snap); updateDisk(snap); updateGpu(snap); updateSensors(snap); updateDocker(snap); updateNetwork(snap); updateProcess(snap);
+    updateBasic(snap); updateCpu(snap); updateMemory(snap); updateDisk(snap); updateGpu(snap); updateSensors(snap); updateDocker(snap); updateNetwork(snap); updateProcess(snap); updateAbout(); updateApiDocs();
 }
 // 某模块被激活（可见）时，渲染其图表（此时容器尺寸正确）
 export function activateCharts(section) {
@@ -63,31 +65,60 @@ export function setStatus(ok) {
     if (mDot) mDot.style.background = ok ? "var(--color-green)" : "var(--color-red)";
 }
 
-/* ============ 侧边栏 ============ */
-export const NAV = [
-    { i18n: "navBasic",   section: "basic" },
-    { i18n: "navCpu",     section: "cpu" },
-    { i18n: "navMemory",  section: "memory" },
-    { i18n: "navDisk",    section: "disk" },
-    { i18n: "navGpu",     section: "gpu" },
-    { i18n: "navSensors", section: "sensors" },
-    { i18n: "navDocker",   section: "docker" },
-    { i18n: "navNetwork", section: "network" },
-    { i18n: "navProcess", section: "process" },
+/* ============ 侧边栏（分组） ============ */
+// 系统信息默认展开，面板信息默认折叠；组头点击只切换展开，不影响路由
+const NAV_GROUPS = [
+    {
+        key: "system", i18n: "navGroupSystem", defaultOpen: true,
+        items: [
+            { i18n: "navBasic",   section: "basic" },
+            { i18n: "navCpu",     section: "cpu" },
+            { i18n: "navMemory",  section: "memory" },
+            { i18n: "navDisk",    section: "disk" },
+            { i18n: "navGpu",     section: "gpu" },
+            { i18n: "navSensors", section: "sensors" },
+            { i18n: "navDocker",  section: "docker" },
+            { i18n: "navNetwork", section: "network" },
+            { i18n: "navProcess", section: "process" },
+        ],
+    },
+    {
+        key: "panel", i18n: "navGroupPanel", defaultOpen: false,
+        items: [
+            { i18n: "navAbout", section: "about" },
+            { i18n: "navApi",   section: "api" },
+        ],
+    },
 ];
+// 扁平列表供路由/校验使用
+export const NAV = NAV_GROUPS.flatMap((g) => g.items);
+
 function buildNav() {
     const nav = $("#sidebar-nav");
     const activeSection = (nav.querySelector(".nav-item.active") || {}).dataset &&
         nav.querySelector(".nav-item.active").dataset.section;
     nav.innerHTML = "";
-    NAV.forEach((item) => {
-        const a = document.createElement("div");
-        a.className = "nav-item";
-        if (item.section === activeSection) a.classList.add("active");
-        a.dataset.section = item.section;
-        a.innerHTML = `<span class="dot"></span><span>${t(item.i18n, item.i18n)}</span>`;
-        a.addEventListener("click", () => switchSection(item.section, a));
-        nav.appendChild(a);
+    NAV_GROUPS.forEach((group) => {
+        const box = el("div", "nav-group");
+        const head = el("div", "nav-group-head");
+        head.dataset.group = group.key;
+        head.innerHTML = `<span data-i18n="${group.i18n}">${t(group.i18n, group.key)}</span><span class="nav-group-arrow">▾</span>`;
+        const body = el("div", "nav-group-body");
+        body.dataset.group = group.key;
+        // 若当前激活项在本组，强制展开该组
+        const open = group.defaultOpen || group.items.some((it) => it.section === activeSection);
+        box.dataset.open = String(open);
+        head.addEventListener("click", () => { box.dataset.open = String(box.dataset.open !== "true"); });
+        group.items.forEach((item) => {
+            const a = el("div", "nav-item");
+            if (item.section === activeSection) a.classList.add("active");
+            a.dataset.section = item.section;
+            a.innerHTML = `<span class="dot"></span><span>${t(item.i18n, item.i18n)}</span>`;
+            a.addEventListener("click", () => switchSection(item.section, a));
+            body.appendChild(a);
+        });
+        box.appendChild(head); box.appendChild(body);
+        nav.appendChild(box);
     });
 }
 /* ============ SPA 路由（Hash） ============ */
@@ -153,7 +184,7 @@ export function rebuildUI() {
     setAutoCollapsed(null);
     // 保留用户已选中的网卡，避免切换语言后跳回第一张
     const keepNic = refs.netSelectedNic;
-    ["sec-basic", "sec-cpu", "sec-memory", "sec-disk", "sec-gpu", "sec-sensors", "sec-docker", "sec-network", "sec-process"]
+    ["sec-basic", "sec-cpu", "sec-memory", "sec-disk", "sec-gpu", "sec-sensors", "sec-docker", "sec-network", "sec-process", "sec-about", "sec-api"]
         .forEach((id) => { const s = document.getElementById(id); if (s) s.innerHTML = ""; });
     setBuilt(false);
     if (lastSnap) firstRender(lastSnap);

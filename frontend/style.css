@@ -68,6 +68,21 @@ body.has-custom-bg main { background: color-mix(in srgb, var(--color-canvas) 78%
     background: currentColor; opacity: .55; flex: none;
 }
 
+/* ===== 侧边栏分组 ===== */
+.nav-group { margin-bottom: 4px; }
+.nav-group-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 14px; margin-top: 6px;
+    font-size: 11px; font-weight: 600; letter-spacing: .04em;
+    color: var(--color-faint); text-transform: uppercase;
+    cursor: pointer; user-select: none;
+}
+.nav-group-head:hover { color: var(--color-subtle); }
+.nav-group-arrow { transition: transform .18s ease; opacity: .7; }
+.nav-group[data-open="false"] .nav-group-arrow { transform: rotate(-90deg); }
+.nav-group-body { display: flex; flex-direction: column; gap: 1px; }
+.nav-group[data-open="false"] .nav-group-body { display: none; }
+
 /* ===== 卡片 ===== */
 .card {
     background: var(--color-surface);

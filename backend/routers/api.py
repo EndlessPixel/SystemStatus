@@ -4,6 +4,8 @@ import time
 import json
 import os
 import asyncio
+import subprocess
+from typing import Dict
 
 from .. import monitor
 from ..hardware import get_hardware_info, get_gpu_info
@@ -21,6 +23,29 @@ api_router = APIRouter(prefix="/api")
 
 CACHE_FILE = "tmp.json"
 WS_PUSH_INTERVAL = 1.0  # WebSocket 推送间隔（秒）
+
+# 由 main.py 在 app 创建后注入的 API 文档数据（从真实路由生成，避免硬编码漂移）
+_ENDPOINTS_DOC: list = []
+
+
+def register_endpoints_doc(routes):
+    """接收 api_router.routes，提取 HTTP 接口元信息供 /api/endpoints 返回。
+    直接从 api_router 取（而非 app.routes）：新版 FastAPI 用 _IncludedRouter
+    延迟展开子路由，app.routes 在注册时仍是空的。
+    api_router 自带 /api 前缀，子路由 path 已是完整路径，无需再加前缀。"""
+    global _ENDPOINTS_DOC
+    doc = []
+    for r in routes:
+        methods = getattr(r, "methods", None) or set()
+        path = getattr(r, "path", "")
+        # 只保留常规 HTTP 方法，WebSocket 路由没有 methods
+        for m in sorted(methods):
+            if m not in ("GET", "POST", "PUT", "DELETE", "PATCH"):
+                continue
+            handler = getattr(r, "endpoint", None)
+            summary = (getattr(handler, "__doc__", "") or "").strip().split("\n")[0]
+            doc.append({"method": m, "path": path, "summary": summary})
+    _ENDPOINTS_DOC = doc
 
 
 @api_router.get("/health")
@@ -63,6 +88,50 @@ async def get_version():
         return {"version": git_hash}
     except:
         return {"version": "unknown"}
+
+
+def _git_info() -> Dict:
+    """现场执行 git 命令读取版本信息（不缓存，保证拿到当前 checkout 状态）。"""
+    # api.py 位于 <root>/backend/routers/api.py，向上 3 层即项目根
+    repo_root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    result = {
+        "commit": "unknown", "short": "unknown", "branch": "unknown",
+        "commit_time": "", "dirty": False,
+    }
+
+    def run(args):
+        try:
+            return subprocess.check_output(
+                args, cwd=repo_root, stderr=subprocess.DEVNULL
+            ).decode("utf-8", errors="ignore").strip()
+        except Exception:
+            return ""
+
+    result["short"] = run(["git", "rev-parse", "--short", "HEAD"]) or "unknown"
+    result["commit"] = run(["git", "rev-parse", "HEAD"]) or "unknown"
+    result["branch"] = run(["git", "rev-parse", "--abbrev-ref", "HEAD"]) or "unknown"
+    result["commit_time"] = run(["git", "log", "-1", "--format=%cI"])
+    result["dirty"] = bool(run(["git", "status", "--porcelain"]))
+    return result
+
+
+@api_router.get("/about")
+async def get_about():
+    """返回面板关于信息：GitHub 仓库与现场 git 版本信息"""
+    return {
+        "name": "SystemStatus",
+        "repository": "https://github.com/EndlessPixel/SystemStatus",
+        "issues": "https://github.com/EndlessPixel/SystemStatus/issues",
+        "dockerhub": "https://hub.docker.com/r/systemmini/systemstatus",
+        "license": "Apache-2.0",
+        "git": _git_info(),
+    }
+
+
+@api_router.get("/endpoints")
+async def get_endpoints():
+    """返回面板所有 HTTP API 接口清单（由路由现场生成）"""
+    return {"endpoints": _ENDPOINTS_DOC}
 
 
 @api_router.get("/data")
