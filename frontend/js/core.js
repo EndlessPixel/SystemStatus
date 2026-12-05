@@ -109,7 +109,16 @@ export const refs = {}; // 保存需要更新的 DOM 引用
 export function ensureChart(domId) {
     const dom = document.getElementById(domId);
     if (!dom) return null;
-    if (charts[domId]) return charts[domId];
+    const existing = charts[domId];
+    if (existing) {
+        // DOM 曾被 innerHTML="" 重建（firstRender / rebuildUI）时，charts 里可能
+        // 残留绑定旧节点的实例。旧节点 isConnected=false，此时必须丢弃重建，
+        // 否则 setOption 会更新到脱离文档的孤儿实例上，页面只剩空框。
+        const oldDom = existing.getDom && existing.getDom();
+        if (oldDom && oldDom.isConnected) return existing;
+        try { existing.dispose(); } catch (e) {}
+        delete charts[domId];
+    }
     // 容器不可见（display:none）时 clientWidth/Height 为 0，
     // 此时不初始化，交由「模块激活」时再 init，避免零尺寸实例。
     if (!dom.clientWidth || !dom.clientHeight) return null;

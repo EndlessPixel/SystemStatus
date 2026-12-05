@@ -24,6 +24,10 @@ import { buildProcess, updateProcess } from './panel-process.js';
 /* ============ 快照渲染调度 ============ */
 export function firstRender(snap) {
     setLastSnap(snap);
+    // 重建 DOM 前先销毁旧图表实例：否则启动时序里 rAF 抢先用空快照创建的实例
+    // 会绑定在即将被 innerHTML="" 移除的节点上，导致图表只剩空框、数据进不去。
+    Object.values(charts).forEach((c) => { try { c && c.dispose(); } catch (e) {} });
+    for (const k in charts) delete charts[k];
     buildBasic(); buildCpu(); buildMemory(); buildDisk(); buildGpu(); buildSensors(); buildDocker(); buildNetwork(); buildProcess();
     updateAll(snap);
     // 基础信息模块默认可见（无图表）；其余模块的图表在「首次激活」时再 init
@@ -34,6 +38,9 @@ export function updateAll(snap) {
 }
 // 某模块被激活（可见）时，渲染其图表（此时容器尺寸正确）
 export function activateCharts(section) {
+    // 首屏数据尚未到达时不要创建图表：否则会生成只有空框的实例，
+    // 紧接着又被 firstRender 的 DOM 重建变成孤儿。
+    if (!lastSnap) return;
     switch (section) {
         case "cpu":     renderCpuCharts(lastSnap); break;
         case "memory":  renderMemCharts(lastSnap); break;
