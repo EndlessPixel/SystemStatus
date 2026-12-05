@@ -1,5 +1,6 @@
 import os
 import sys
+import re
 import asyncio
 import subprocess
 os.environ["PYTHONFAULTHANDLER"] = "0"
@@ -152,11 +153,42 @@ async def humans_txt():
     if file_path.exists():
         return FileResponse(str(file_path), media_type="text/plain")
     raise HTTPException(status_code=404, detail="File not found")
+def _busted_index_html() -> str:
+    """读取 index.html，为 /static/ 资源追加基于文件 mtime 的 ?v= 版本参数。
+
+    目的：静态脚本/样式被浏览器缓存后，前端更新（如新增语言 key）可能导致
+    HTML 已是新版而 JS 仍是旧版，出现 data-i18n 显示成原始 key 等问题。
+    mtime 变化时 URL 随之变化，浏览器必然重新拉取，无需手动维护版本号。
+    """
+    html = (FRONTEND_DIR / "index.html").read_text(encoding="utf-8")
+
+    def add_version(m):
+        url = m.group(1)
+        # 已带 ?v= 的不重复处理
+        if "?v=" in url:
+            return m.group(0)
+        local = FRONTEND_DIR / url.split("?", 1)[0].lstrip("/").removeprefix("static/")
+        try:
+            version = int(local.stat().st_mtime)
+        except OSError:
+            version = 0
+        sep = "&" if "?" in url else "?"
+        return f'src="{url}{sep}v={version}"' if m.group(0).startswith("src=") else f'href="{url}{sep}v={version}"'
+
+    # 分别匹配 src="..." 与 href="..." 中的 /static/ 资源
+    html = re.sub(r'src="(/static/[^"]+)"', add_version, html)
+    html = re.sub(r'href="(/static/[^"]+)"', add_version, html)
+    return html
+
+
 @app.get("/")
 async def root():
     index_path = FRONTEND_DIR / "index.html"
     if index_path.exists():
-        return FileResponse(str(index_path))
+        return HTMLResponse(
+            content=_busted_index_html(),
+            headers={"Cache-Control": "no-cache"},
+        )
     return HTMLResponse(
         content="""
         <html>
@@ -176,7 +208,7 @@ async def custom_404_handler(request: Request, exc):
         return FileResponse(str(custom_404_path))
     index_path = FRONTEND_DIR / "index.html"
     if index_path.exists():
-        return FileResponse(str(index_path))
+        return HTMLResponse(content=_busted_index_html(), headers={"Cache-Control": "no-cache"})
     return JSONResponse(
         status_code=200,
         content={

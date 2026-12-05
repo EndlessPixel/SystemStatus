@@ -10,7 +10,7 @@ import {
     getCookie, setCookie, setConnOk, setLastSnap, setBuilt, setAutoCollapsed, setWebUiCfg,
     t,
 } from './core.js';
-import { applyI18n, initControls, applyBackground } from './i18n.js';
+import { applyI18n, initControls, applyBackground, setAppDeps } from './i18n.js';
 import { buildBasic, updateBasic } from './panel-basic.js';
 import { buildCpu, updateCpu, renderCpuCharts } from './panel-cpu.js';
 import { buildMemory, updateMemory, renderMemCharts } from './panel-memory.js';
@@ -186,6 +186,8 @@ function startPolling() {
 }
 
 function boot() {
+    // 先注入反向依赖，打破 app.js ↔ i18n.js 的循环
+    setAppDeps({ NAV, setStatus, rebuildUI, activateCharts });
     document.documentElement.lang = lang;
     // 拉取 WebUI 配置（标题自定义等），拿到后再渲染文案
     fetch("/api/config").then((r) => r.json()).then((cfg) => {

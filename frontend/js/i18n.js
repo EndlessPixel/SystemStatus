@@ -4,7 +4,11 @@ import {
     LANGS, LANG_ORDER, lang, t, webUiCfg, connOk, lastSnap, charts,
     getCookie, setCookie, setLangState, $, el,
 } from './core.js';
-import { NAV, setStatus, rebuildUI, activateCharts } from './app.js';
+
+// 由 app.js 在启动时注入，避免 app.js ↔ i18n.js 的循环依赖（ESM 循环会让
+// 模块级 const/let 在初始化前被访问而抛 TDZ 错误）。声明放最前，始终是已初始化的空对象。
+let deps = {};
+export function setAppDeps(d) { deps = d; }
 
 // WebUI 标题自定义：config.web_ui 启用且当前语言有配置时，用配置值覆盖 i18n 默认文本
 function effectiveText(i18nKey, def) {
@@ -27,14 +31,14 @@ export function applyI18n() {
     });
     // 侧边栏导航文字（无 data-i18n 属性，需单独刷新）
     document.querySelectorAll(".nav-item").forEach((n) => {
-        const item = NAV.find((x) => x.section === n.dataset.section);
+        const item = (deps.NAV || []).find((x) => x.section === n.dataset.section);
         if (item) n.querySelector("span:last-child").textContent = t(item.i18n, item.i18n);
     });
     // 浏览器标签页标题，可被 web_ui.page_title 覆盖
     document.title = effectiveText("page_title", t("title", "系统监控面板"));
     // #status-text 带 data-i18n="connecting"，上面会被重置回「连接中…」；
     // 若已确定连接状态，用新语言重新渲染真实状态（已连接 / 连接断开）。
-    if (connOk !== null) setStatus(connOk);
+    if (connOk !== null && deps.setStatus) deps.setStatus(connOk);
 }
 
 export function setLang(next) {
@@ -42,14 +46,16 @@ export function setLang(next) {
     setLangState(next);
     setCookie("lang", next);
     document.documentElement.lang = next;
-    rebuildUI();
+    if (deps.rebuildUI) deps.rebuildUI();
     const sel = $("#lang-select"); if (sel) sel.value = next;
 }
 
 // 手动可选主题（auto 表示跟随系统，不写 data-theme）
-const THEMES = new Set(["light", "dark", "oled", "dark-hc", "light-hc"]);
+// 用函数返回而非模块级 const：app.js ↔ i18n.js 存在循环依赖，模块级 const 可能在
+// i18n.js 模块体尚未执行完时被 initControls 访问，触发 TDZ 报错。
+const themes = () => new Set(["light", "dark", "oled", "dark-hc", "light-hc"]);
 export function setTheme(mode) {
-    if (THEMES.has(mode)) document.documentElement.dataset.theme = mode;
+    if (themes().has(mode)) document.documentElement.dataset.theme = mode;
     else delete document.documentElement.dataset.theme;
     setCookie("theme", mode);
     const sel = $("#theme-select"); if (sel) sel.value = mode;
@@ -58,7 +64,7 @@ export function setTheme(mode) {
         requestAnimationFrame(() => {
             const activeSection = document.querySelector(".section.active");
             const sec = activeSection ? activeSection.dataset.section : "basic";
-            activateCharts(sec);
+            if (deps.activateCharts) deps.activateCharts(sec);
             Object.values(charts).forEach((c) => c && c.resize());
         });
     }
@@ -115,7 +121,7 @@ export function initControls() {
     const themeSel = $("#theme-select");
     if (themeSel) {
         const savedTheme = getCookie("theme") || "auto";
-        if (THEMES.has(savedTheme)) document.documentElement.dataset.theme = savedTheme;
+        if (themes().has(savedTheme)) document.documentElement.dataset.theme = savedTheme;
         else delete document.documentElement.dataset.theme;
         themeSel.value = savedTheme;
         themeSel.addEventListener("change", (e) => setTheme(e.target.value));
