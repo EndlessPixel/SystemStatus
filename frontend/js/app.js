@@ -7,7 +7,7 @@
 
 import {
     $, lang, charts, refs, lastSnap, built,
-    getCookie, setCookie, setConnOk, setLastSnap, setBuilt, setAutoCollapsed, setWebUiCfg,
+    setConnOk, setLastSnap, setBuilt, setAutoCollapsed, setWebUiCfg,
     t,
 } from './core.js';
 import { applyI18n, initControls, applyBackground, setAppDeps } from './i18n.js';
@@ -90,6 +90,38 @@ function buildNav() {
         nav.appendChild(a);
     });
 }
+/* ============ SPA 路由（Hash） ============ */
+// URL 形式：#/cpu、#/memory …；无需服务端配合，刷新保留位置，支持前进/后退。
+const DEFAULT_SECTION = "basic";
+function sectionFromHash() {
+    const raw = location.hash.replace(/^#\/?/, "").split(/[?&]/)[0];
+    return NAV.some((n) => n.section === raw) ? raw : DEFAULT_SECTION;
+}
+let currentSection = null;
+function switchSection(section, node, pushHistory = true) {
+    if (currentSection === section) return; // 路由事件可能重复触发，幂等处理
+    currentSection = section;
+    document.querySelectorAll(".nav-item").forEach((n) => n.classList.remove("active"));
+    (node || document.querySelector(`.nav-item[data-section="${section}"]`))?.classList.add("active");
+    if (isNarrow()) closeDrawer(); // 窄屏选完页面自动收起抽屉
+    document.querySelectorAll(".section").forEach((s) => s.classList.remove("active"));
+    const target = document.querySelector(`.section[data-section="${section}"]`);
+    if (target) target.classList.add("active");
+    if (pushHistory) {
+        const hash = `#/${section}`;
+        if (location.hash !== hash) history.pushState({ section }, "", hash);
+    }
+    // 下一帧布局完成后渲染该模块图表（容器此时已可见，尺寸正确）
+    requestAnimationFrame(() => {
+        activateCharts(section);
+        Object.values(charts).forEach((c) => c.resize());
+    });
+}
+// 浏览器前进/后退、手动改 hash、外链带 hash 都走这里（此时不要重复 push）
+function onRouteChange() {
+    switchSection(sectionFromHash(), null, false);
+}
+
 /* ============ 移动端抽屉导航 ============ */
 const MOBILE_BP = 1024; // 与 CSS @media (max-width:1024px) 保持一致
 function isNarrow() { return window.innerWidth <= MOBILE_BP; }
@@ -108,21 +140,6 @@ function initMobileNav() {
     if (ov) ov.addEventListener("click", closeDrawer);
     // 回到宽屏时复位，避免抽屉状态残留
     window.addEventListener("resize", () => { if (!isNarrow()) closeDrawer(); });
-}
-
-function switchSection(section, node) {
-    document.querySelectorAll(".nav-item").forEach((n) => n.classList.remove("active"));
-    node.classList.add("active");
-    if (isNarrow()) closeDrawer(); // 窄屏选完页面自动收起抽屉
-    document.querySelectorAll(".section").forEach((s) => s.classList.remove("active"));
-    const target = document.querySelector(`.section[data-section="${section}"]`);
-    if (target) target.classList.add("active");
-    setCookie("section", section);
-    // 下一帧布局完成后渲染该模块图表（容器此时已可见，尺寸正确）
-    requestAnimationFrame(() => {
-        activateCharts(section);
-        Object.values(charts).forEach((c) => c.resize());
-    });
 }
 
 /* ============ 语言切换：整体重建界面静态结构 ============ */
@@ -195,12 +212,13 @@ function boot() {
         applyI18n();
     }).catch(() => {});
     buildNav();
-    // 恢复上次打开的页面（cookie）
-    const savedSection = getCookie("section");
-    if (savedSection && NAV.some((n) => n.section === savedSection)) {
-        const node = document.querySelector(`.nav-item[data-section="${savedSection}"]`);
-        if (node) switchSection(savedSection, node);
-    }
+    // 监听路由变化（前进/后退/手动改 hash）
+    window.addEventListener("popstate", onRouteChange);
+    window.addEventListener("hashchange", onRouteChange);
+    // 根据 URL hash 激活初始页面；无 hash 时不强制写入，保持 URL 干净
+    const initialSection = sectionFromHash();
+    const initialNode = document.querySelector(`.nav-item[data-section="${initialSection}"]`);
+    if (initialNode) switchSection(initialSection, initialNode, false);
     initControls();
     initMobileNav();
     applyBackground();
