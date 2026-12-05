@@ -1020,6 +1020,19 @@
             row.style.background = active ? "var(--color-accent-soft)" : "transparent";
         });
     }
+    // 流量图 Y 轴上限：取 P90 并留余量，避免个别尖峰把 Y 轴撑到几千、
+    // 日常几十 KB/s 的曲线被压成贴底直线。尖峰仍可见（顶到天花板），tooltip 显示真实值。
+    function trafficAxisMax(...seriesList) {
+        const vals = [];
+        seriesList.forEach((s) => (s || []).forEach((p) => {
+            if (p && Number.isFinite(p[1])) vals.push(p[1]);
+        }));
+        if (!vals.length) return 100;
+        vals.sort((a, b) => a - b);
+        const q90 = vals[Math.min(vals.length - 1, Math.floor(vals.length * 0.9))];
+        return Math.max(50, Math.ceil(q90 * 1.3 / 50) * 50);
+    }
+
     function renderNetCharts(snap) {
         const rt = (snap || lastSnap || {}).real_time_data || {};
         const up = rt.net_upload_speed || [], down = rt.net_download_speed || [];
@@ -1030,7 +1043,7 @@
                 tooltip: { trigger: "axis" },
                 legend: { data: [t("download", "下载"), t("upload", "上传")], textStyle: { color: cssVar("--color-subtle") }, top: 0, right: 0 },
                 xAxis: { type: "time", axisLine: { show: false }, axisTick: { show: false }, axisLabel: { color: cssVar("--color-faint"), fontSize: 11 } },
-                yAxis: { type: "value", axisLabel: { color: cssVar("--color-faint"), fontSize: 11 }, splitLine: { lineStyle: { color: "rgba(128,128,128,.12)" } } },
+                yAxis: { type: "value", max: trafficAxisMax(down, up), axisLabel: { color: cssVar("--color-faint"), fontSize: 11 }, splitLine: { lineStyle: { color: "rgba(128,128,128,.12)" } } },
                 series: [
                     { name: t("download", "下载"), type: "line", showSymbol: false, smooth: true, data: down, lineStyle: { width: 2, color: "rgb(52,199,89)" }, areaStyle: { color: "rgba(52,199,89,.12)" } },
                     { name: t("upload", "上传"), type: "line", showSymbol: false, smooth: true, data: up, lineStyle: { width: 2, color: "rgb(255,159,10)" }, areaStyle: { color: "rgba(255,159,10,.12)" } },
@@ -1052,7 +1065,7 @@
             tooltip: { trigger: "axis" },
             legend: { data: [t("download", "下载"), t("upload", "上传")], textStyle: { color: cssVar("--color-subtle") }, top: 0, right: 0 },
             xAxis: { type: "time", axisLine: { show: false }, axisTick: { show: false }, axisLabel: { color: cssVar("--color-faint"), fontSize: 11 } },
-            yAxis: { type: "value", axisLabel: { color: cssVar("--color-faint"), fontSize: 11 }, splitLine: { lineStyle: { color: "rgba(128,128,128,.12)" } } },
+            yAxis: { type: "value", max: trafficAxisMax(series.down || [], series.up || []), axisLabel: { color: cssVar("--color-faint"), fontSize: 11 }, splitLine: { lineStyle: { color: "rgba(128,128,128,.12)" } } },
             series: [
                 { name: t("download", "下载"), type: "line", showSymbol: false, smooth: true, data: series.down || [], lineStyle: { width: 2, color: "rgb(52,199,89)" }, areaStyle: { color: "rgba(52,199,89,.12)" } },
                 { name: t("upload", "上传"), type: "line", showSymbol: false, smooth: true, data: series.up || [], lineStyle: { width: 2, color: "rgb(255,159,10)" }, areaStyle: { color: "rgba(255,159,10,.12)" } },

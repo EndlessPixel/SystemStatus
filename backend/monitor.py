@@ -423,17 +423,39 @@ def restore_from_cache():
 
         if "real_time_data" in cache_data:
             rt_data = cache_data["real_time_data"]
+
+            def restore_series(values):
+                """缓存里的序列是 [[毫秒时间戳, 值]]，采集侧用的是 [(秒时间戳, 值)]。
+                必须转回秒，否则：① 再格式化会变成微秒时间戳；② TTL 清理中
+                `秒 - 毫秒` 恒为巨大负数，历史数据（含尖峰）永不过期，把图表 Y 轴撑爆。"""
+                if not isinstance(values, list):
+                    return []
+                now = time.time()
+                out = []
+                for item in values:
+                    if not isinstance(item, (list, tuple)) or len(item) < 2:
+                        continue
+                    try:
+                        ts = float(item[0])
+                    except (TypeError, ValueError):
+                        continue
+                    if ts > 1e12:  # 毫秒 → 秒（兼容早期版本缓存）
+                        ts /= 1000.0
+                    if now - ts > CACHE_DURATION:  # 丢弃过期点（含历史尖峰）
+                        continue
+                    out.append((ts, item[1]))
+                return out
+
             for key in ["cpu_usage", "mem_usage", "gpu_usage", "net_upload_speed",
-                       "net_download_speed", "system_load", "process_count", "cpu_temperature"]:
+                       "net_download_speed", "system_load", "process_count", "cpu_temperature",
+                       "cpu_freq"]:
                 if key in rt_data and isinstance(rt_data[key], list):
-                    DATA_CACHE[key] = rt_data[key]
+                    DATA_CACHE[key] = restore_series(rt_data[key])
 
             if "cpu_core_usage" in rt_data:
                 DATA_CACHE["cpu_core_usage"] = rt_data["cpu_core_usage"]
             if "cpu_core_freq" in rt_data:
                 DATA_CACHE["cpu_core_freq"] = rt_data["cpu_core_freq"]
-            if "cpu_freq" in rt_data:
-                DATA_CACHE["cpu_freq"] = rt_data["cpu_freq"]
             if "boot_time" in rt_data:
                 DATA_CACHE["boot_time"] = rt_data["boot_time"]
             if "battery_info" in rt_data:
