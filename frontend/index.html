@@ -17,9 +17,9 @@
         })();
     </script>
 
-    <!-- Tailwind CSS v4（浏览器运行时编译） -->
-    <script src="https://unpkg.com/@tailwindcss/browser@4"></script>
-    <!-- 引入本地 style.css（含 @import "tailwindcss" 与 Apple 风格设计令牌），由 browser runtime 编译 -->
+    <!-- Tailwind CSS v4（本地浏览器运行时编译，不依赖外部 CDN） -->
+    <script src="/static/tailwind_lib/tailwind-browser.js"></script>
+    <!-- 本地纯原生 CSS：Apple 风格设计令牌与自定义样式 -->
     <link rel="stylesheet" href="/static/style.css">
 
     <!-- ECharts 本地库 -->

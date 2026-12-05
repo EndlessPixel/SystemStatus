@@ -219,7 +219,7 @@ pip install nvidia-ml-py           # NVIDIA NVML 支持（独显）
 - **无边框层级**：不依赖任何边框线，而是通过「底色深浅」与「柔和色块」来区分层级（侧边栏、卡片、选中态均用色块而非描边）
 - **左侧固定侧边栏导航**：分为 基础信息、CPU 监控、内存监控、硬盘监控、GPU 监控、网络监控 六大模块，点击切换，当前模块以柔和蓝底色高亮
 - **深浅色自动适配**：跟随系统 `prefers-color-scheme`，自动切换浅色 / 深色配色
-- **Tailwind CSS v4**：通过 `@tailwindcss/browser` 运行时编译，配合 `style.css` 中自定义的 Apple 设计令牌（`@theme`）统一全站色彩与字体
+- **Tailwind CSS v4**：通过本地 `@tailwindcss/browser` 运行时编译（无需外部 CDN），配合 `style.css` 中自定义的 Apple 设计令牌统一全站色彩与字体
 
 ### 🌍 多语言支持 (i18n)
 
@@ -240,7 +240,7 @@ pip install nvidia-ml-py           # NVIDIA NVML 支持（独显）
 
 | 技术 | 用途 | 来源 |
 |---|---|---|
-| **Tailwind CSS v4** | 工具类样式 + 设计令牌 | `@tailwindcss/browser`（CDN 运行时编译） |
+| **Tailwind CSS v4** | 工具类样式 + 设计令牌 | `frontend/tailwind_lib/tailwind-browser.js`（本地，无外部 CDN） |
 | **ECharts** | 实时折线图 / 趋势图 | `frontend/echarts_lib/echarts.js`（本地） |
 | **Tip 轻提示** | 状态/错误提示 | `frontend/tip_lib/`（本地） |
 | **原生 JS** | 侧边栏导航、WebSocket、渲染 | `frontend/script.js` |
